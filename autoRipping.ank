@@ -1,0 +1,53 @@
+func buildRIP(){
+    risorseDaCaricare = NewResources(175000000,140000000,35000000)
+
+    lc , sc = CalcCargo(risorseDaCaricare.Total())
+    
+    fleet = NewFleet()
+    fleet.SetOrigin("M:3:234:8")
+    fleet.SetDestination("P:3:234:8")
+    fleet.SetSpeed(HUNDRED_PERCENT)
+    fleet.SetMission(TRANSPORT)
+    fleet.SetResources(risorseDaCaricare)
+    fleet.AddShips(LARGECARGO, lc)
+    fleet, err = fleet.SendNow()
+        
+    SleepSec(25)
+    
+    celestial = GetCachedCelestial("P:3:234:8")
+    Build(celestial.GetID(), DEATHSTAR, 35)
+    
+    SleepSec(25)
+    
+    fleetBreve("09:35:00") //FUNZIONE FLEET BREVE
+
+    SleepMin(31)
+    
+    allShips, err= celestial.GetShips()
+    
+    prova,_ = NewShipsInfos()
+    prova.Set(DEATHSTAR,allShips.Deathstar)
+    
+    fleet = NewFleet()
+    fleet.SetOrigin("P:3:234:8")
+    fleet.SetDestination("M:3:234:8")
+    fleet.SetSpeed(HUNDRED_PERCENT)
+    fleet.SetMission(PARK)
+    fleet.SetShips(*prova)
+    fleet.SendNow()
+    
+    SleepSec(210)
+    
+    partenza = NewCoordinate(3,234,8, MOON_TYPE)
+    arrivo = NewCoordinate(3,70,8, MOON_TYPE)
+    oraArrivoDesiderata = "08:59:00"
+    fleetSave(partenza,arrivo,oraArrivoDesiderata)   //FUNZIONE FLEETSAVE
+}
+
+CronExec("00 00 09 * * *", func(){
+
+    buildRIP()})
+
+//CronExec("00 03 09 * * *",func(){parkFlottaRichiamato("M:3:234:8","M:3:70:8",11,59)}) //Richiamo ore --> 20:59 arrivo 8:58
+
+<- OnQuitCh
